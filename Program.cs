@@ -6,6 +6,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 
+// Permite que el frontend (local o desplegado en Vercel) consulte la API desde el navegador
+builder.Services.AddCors(opciones =>
+    opciones.AddDefaultPolicy(politica => politica
+        .SetIsOriginAllowed(origen =>
+            Uri.TryCreate(origen, UriKind.Absolute, out var uri) &&
+            (uri.Host == "localhost" ||
+             (uri.Host.StartsWith("practimentor-web") && uri.Host.EndsWith(".vercel.app"))))
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -15,6 +25,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthorization();
 
